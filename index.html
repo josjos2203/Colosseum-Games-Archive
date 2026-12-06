@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellaris Colosseum — Timeline Archive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261205d">
+</head>
+<body>
+    <div class="bg-backdrop" aria-hidden="true"></div>
+
+    <!-- TOP SITE HEADER -->
+    <header class="site-header">
+        <div class="brand-cluster" onclick="goHomeIfInMatch()" id="brand-home-trigger">
+            <div class="brand-emblem" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" stroke="url(#col-gold)" stroke-width="2" fill="rgba(16, 23, 34, 0.9)"/>
+                    <circle cx="18" cy="18" r="7.5" stroke="#38bdf8" stroke-width="1.6"/>
+                    <path d="M18 6.5V11M18 25V29.5M6.5 18H11M25 18H29.5" stroke="#f5b942" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="18" cy="18" r="2.6" fill="#f5b942"/>
+                    <defs>
+                        <linearGradient id="col-gold" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#f5b942"/>
+                            <stop offset="1" stop-color="#38bdf8"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <div class="brand-kicker">COLOSSEUM GAMES ARCHIVE</div>
+                <h1 id="app-title">Colosseum Timeline Inspector</h1>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div id="header-actions" class="header-actions" style="display:none;">
+                <select id="header-match-select" class="header-match-select" onchange="switchMatchFromHeader(this.value)" aria-label="Switch Match" title="Jump directly to another match"></select>
+                <button id="btn-copy-link" class="btn btn-ghost" onclick="copyMatchLink()" title="Copy shareable link to this match">
+                    <span class="btn-ico">🔗</span> Share
+                </button>
+                <button id="btn-export-html" class="btn btn-emerald" onclick="openExportModal()" title="Configure and download a standalone offline HTML report">
+                    <span class="btn-ico">💾</span> Save HTML
+                </button>
+                <button id="btn-back" class="btn btn-outline" onclick="returnToArchive()">
+                    ← All Matches
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LANDING PAGE: COLOSSEUM MATCH ARCHIVE -->
+    <main id="landing-view" class="landing-shell">
+        <section class="hero-card">
+            <div class="hero-content">
+                <div class="hero-badge">COLOSSEUM GAMES &amp; TOURNAMENT ARCHIVE</div>
+                <h2>Explore the Empires Used by Players &amp; Their Build Orders</h2>
+                <p>
+                    Browse weekly Stellaris Colosseum games and tournament matches. Inspect any empire
+                    year by year—from starting origins and civics to planet build orders, tech progression,
+                    ship loadouts, galactic ideologies, and spawn maps.
+                </p>
+            </div>
+            <div class="hero-stats" id="archive-stats">
+                <div class="hero-stat-box">
+                    <span class="hero-stat-val" id="stat-match-count">—</span>
+                    <span class="hero-stat-lbl">Matches Archived</span>
+                </div>
+                <div class="hero-stat-box">
+                    <span class="hero-stat-val" id="stat-player-count">—</span>
+                    <span class="hero-stat-lbl">Unique Players</span>
+                </div>
+                <div class="hero-stat-box">
+                    <span class="hero-stat-val" id="stat-latest-date">—</span>
+                    <span class="hero-stat-lbl">Latest Match</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-tabs" role="tablist" aria-label="Archive Sections">
+            <button type="button" id="landing-tab-matches" class="landing-tab-btn active" onclick="switchLandingTab('matches')" role="tab" aria-selected="true">
+                🏆 Matches <span id="landing-match-badge" class="nav-badge">0</span>
+            </button>
+            <button type="button" id="landing-tab-players" class="landing-tab-btn" onclick="switchLandingTab('players')" role="tab" aria-selected="false">
+                👥 Players <span id="landing-player-badge" class="nav-badge">0</span>
+            </button>
+            <button type="button" class="btn btn-ghost disclaimer-trigger-btn" onclick="openDisclaimerModal(true)" title="View Paradox Interactive trademark &amp; fan project disclaimer">
+                ⓘ Disclaimer
+            </button>
+        </section>
+
+        <div id="landing-matches-pane">
+            <section class="archive-toolbar">
+                <div class="archive-search-wrap">
+                    <span class="search-glyph">⌕</span>
+                    <input type="text" id="archive-search" placeholder="Search by match name, event tag, or player name..." oninput="renderMatchArchive()">
+                </div>
+            </section>
+
+            <section id="match-grid" class="match-grid">
+                <div class="archive-loading">Loading Colosseum match archive...</div>
+            </section>
+        </div>
+
+        <div id="landing-players-pane" style="display:none;">
+            <section class="archive-toolbar">
+                <div class="archive-search-wrap">
+                    <span class="search-glyph">⌕</span>
+                    <input type="text" id="player-dir-search" placeholder="Search player name, origin, or civic..." oninput="renderPlayersDirectory()">
+                </div>
+                <div class="archive-controls">
+                    <select id="player-dir-sort" onchange="renderPlayersDirectory()" aria-label="Sort players">
+                        <option value="matches" selected>Most Matches Played</option>
+                        <option value="alpha">Alphabetical (A–Z)</option>
+                    </select>
+                    <span id="player-dir-count" class="muted-note"></span>
+                </div>
+            </section>
+
+            <section id="player-dir-grid" class="player-dir-grid">
+                <div class="archive-loading">Loading player directory...</div>
+            </section>
+        </div>
+    </main>
+
+    <!-- LOADING OVERLAY FOR LARGE MATCH JSONS -->
+    <div id="match-loading-overlay" class="loading-overlay" style="display:none;">
+        <div class="loading-modal">
+            <div class="spinner"></div>
+            <h3 id="loading-match-title">Loading Match Telemetry...</h3>
+            <p id="loading-match-sub">Fetching compressed timeline data and hydrating galactic views</p>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD APPLICATION -->
+    <div id="dashboard-view" class="dashboard-shell" style="display:none;">
+        <!-- GLOBAL TIMELINE SCRUBBER -->
+        <section class="scrubber-panel">
+            <div class="scrubber-top">
+                <div class="scrubber-date-cluster">
+                    <span id="date-display" class="date-main">Date: —</span>
+                    <span id="elapsed-display" class="date-pill">Year 0</span>
+                    <span id="snapshot-display" class="snapshot-pill">0 / 0</span>
+                </div>
+                <div class="scrubber-step-controls">
+                    <button type="button" class="step-btn" onclick="stepTimelineTo('start')" title="Jump to match start">|&lt; Start</button>
+                    <button type="button" class="step-btn" onclick="stepTimelineYears(-5)" title="Back 5 years">-5y</button>
+                    <button type="button" class="step-btn" onclick="stepTimelineYears(-1)" title="Back 1 year">-1y</button>
+                    <button type="button" class="step-btn play-btn" id="btn-play-timeline" onclick="toggleTimelinePlayback()" title="Auto-play timeline progression">▶ Play</button>
+                    <button type="button" class="step-btn" onclick="stepTimelineYears(1)" title="Forward 1 year">+1y</button>
+                    <button type="button" class="step-btn" onclick="stepTimelineYears(5)" title="Forward 5 years">+5y</button>
+                    <button type="button" class="step-btn" onclick="stepTimelineTo('end')" title="Jump to match end">End &gt;|</button>
+                </div>
+            </div>
+            <div class="slider-wrap">
+                <input type="range" id="timeline-slider" min="0" max="0" value="0">
+            </div>
+        </section>
+
+        <!-- TOP-LEVEL VIEW SWITCHER -->
+        <nav class="main-nav" aria-label="Match Views">
+            <button id="nav-roster-btn" class="main-nav-btn active" onclick="switchMainView('view-roster', this)">
+                <span>👥 Match Roster</span>
+            </button>
+            <button id="nav-empire-btn" class="main-nav-btn" onclick="switchMainView('view-empire', this)">
+                <span>🏛️ Empire Inspector</span>
+            </button>
+            <button id="nav-lb-btn" class="main-nav-btn" onclick="switchMainView('view-leaderboard', this)">
+                <span>🏆 Leaderboard</span>
+            </button>
+            <button id="nav-notif-btn" class="main-nav-btn" onclick="switchMainView('view-notifications', this)">
+                <span>🔔 Match Alerts</span>
+                <span id="notif-nav-badge" class="nav-badge">0</span>
+            </button>
+            <button id="nav-ideo-btn" class="main-nav-btn" onclick="switchMainView('view-ideologies', this)">
+                <img class="game-icon" data-dds="/gfx/interface/ideologies/ideology.dds" alt="">
+                <span>Ideologies</span>
+                <span id="ideo-nav-badge" class="nav-badge">0</span>
+            </button>
+            <button id="nav-map-btn" class="main-nav-btn" onclick="switchMainView('view-map', this)">
+                <span>🌌 Galaxy &amp; Spawn Map</span>
+            </button>
+        </nav>
+
+        <!-- VIEW 0: MATCH ROSTER (DEFAULT MATCH LANDING) -->
+        <div id="view-roster" class="main-view active">
+            <div class="roster-panel">
+                <div class="roster-toolbar">
+                    <div class="lb-controls-left">
+                        <strong class="panel-heading">Empires in Match</strong>
+                        <button type="button" class="filter-btn" id="roster-filter-alive" onclick="toggleRosterAliveOnly(this)">Alive Only</button>
+                        <span id="roster-count-label" class="muted-note"></span>
+                    </div>
+                    <input type="text" id="roster-search" placeholder="Search player, empire, origin, civic, ethic..." oninput="renderMatchRoster()">
+                </div>
+                <div id="roster-grid" class="roster-grid"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 1: EMPIRE INSPECTOR -->
+        <div id="view-empire" class="main-view dashboard">
+            <!-- LEFT PANEL: EMPIRE PROFILE -->
+            <div class="panel empire-left-panel" id="empire-profile-panel">
+                <div class="empire-header">
+                    <div class="empire-select-wrap">
+                        <label for="player-select" class="sr-only">Select Player</label>
+                        <select id="player-select"></select>
+                    </div>
+                    <h2 id="emp-name">Empire Name</h2>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-lbl"><img class="game-icon" data-dds="/gfx/interface/icons/planet.dds" alt=""> Planets</div>
+                        <div class="kpi-val cyan" id="emp-planets">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl"><img class="game-icon" data-dds="/gfx/interface/planetview/trade_value.dds" alt=""> Eco Power</div>
+                        <div class="kpi-val gold" id="emp-eco">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl"><img class="game-icon" data-dds="/gfx/interface/icons/research_icon.dds" alt=""> Tech Power</div>
+                        <div class="kpi-val blue" id="emp-tech">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl"><img class="game-icon" data-dds="/gfx/interface/system/offensive_value.dds" alt=""> Fleet Power</div>
+                        <div class="kpi-val rose" id="emp-fleet">0</div>
+                    </div>
+                    <div class="kpi-card" id="emp-naval-cap-wrap" title="Used / Max Naval Capacity">
+                        <div class="kpi-lbl"><img id="emp-naval-cap-icon" class="game-icon" data-dds="/gfx/interface/icons/navy_size_icon.dds" alt=""> Naval Cap</div>
+                        <div class="kpi-val teal" id="emp-naval-cap">0 / 0</div>
+                        <div class="nc-mini-track"><div class="nc-mini-fill" id="emp-naval-cap-bar" style="width:0%"></div></div>
+                    </div>
+                </div>
+
+                <div class="left-subtabs">
+                    <button type="button" class="left-subtab-btn active" data-left-tab="left-tab-overview" onclick="switchLeftTab('left-tab-overview', this)">Overview</button>
+                    <button type="button" class="left-subtab-btn" id="btn-left-megas" data-left-tab="left-tab-megastructures" onclick="switchLeftTab('left-tab-megastructures', this)">Megastructures</button>
+                </div>
+
+                <div id="left-tab-overview" class="left-tab-pane active">
+                    <div class="traits-box" id="emp-civics"></div>
+                    <div class="traits-box" id="emp-traits"></div>
+
+                    <div class="profile-subsection compact-top">
+                        <h3>Resource Stockpile &amp; Monthly Net</h3>
+                        <div class="resource-grid" id="emp-resources"></div>
+                    </div>
+
+                    <div class="profile-subsection" id="emp-ideology-section" style="display:none;">
+                        <h3>Ideology &amp; Tenets</h3>
+                        <div id="emp-ideology"></div>
+                    </div>
+
+                    <div class="profile-subsection">
+                        <h3>Diplomacy &amp; Active Wars</h3>
+                        <div class="traits-box" id="emp-diplomacy"></div>
+                    </div>
+
+                    <div class="profile-subsection">
+                        <h3>Active Edicts <span id="emp-edicts-count" class="muted-count"></span></h3>
+                        <div class="traits-box" id="emp-edicts"></div>
+                    </div>
+
+                    <div class="profile-subsection">
+                        <details id="emp-policies-details" class="policy-details">
+                            <summary id="emp-policies-summary">Active Policies (0)</summary>
+                            <div class="policy-grid" id="emp-policies"></div>
+                        </details>
+                    </div>
+                </div>
+
+                <div id="left-tab-megastructures" class="left-tab-pane">
+                    <div class="mega-list" id="emp-megastructures"></div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: PLAYER SUB-TABS -->
+            <div class="panel empire-right-panel">
+                <div class="tabs">
+                    <div class="tab-group">
+                        <button class="tab-btn active" data-tab="tab-builds" onclick="switchSubTab('tab-builds', this)">Timeline Feed</button>
+                        <button class="tab-btn" data-tab="tab-visual-timeline" onclick="switchSubTab('tab-visual-timeline', this)">Build Timeline</button>
+                        <button class="tab-btn" data-tab="tab-power-chart" onclick="switchSubTab('tab-power-chart', this)">Power Curves</button>
+                        <button class="tab-btn" data-tab="tab-techs" onclick="switchSubTab('tab-techs', this)">Tech Research</button>
+                        <button class="tab-btn" data-tab="tab-fleets" onclick="switchSubTab('tab-fleets', this)">Military Fleets</button>
+                    </div>
+
+                    <!-- Feed Filters -->
+                    <div class="filter-group" id="feed-filters">
+                        <button class="filter-btn active" onclick="setFeedFilter('ALL', this)">All</button>
+                        <button class="filter-btn" onclick="setFeedFilter('EMPIRE', this)">Empire</button>
+                        <button class="filter-btn" onclick="setFeedFilter('DIPLO', this)">Diplomacy</button>
+                        <button class="filter-btn" onclick="setFeedFilter('EDICT_POLICY', this)">Edicts &amp; Policies</button>
+                        <button class="filter-btn" onclick="setFeedFilter('MEGA', this)">Megastructures</button>
+                        <button class="filter-btn" onclick="setFeedFilter('PLANET', this)">Planets</button>
+                    </div>
+
+                    <!-- Visual Timeline Controls -->
+                    <div class="filter-group" id="visual-timeline-controls" style="display:none;">
+                        <button class="filter-btn active" id="btn-vt-empire" onclick="toggleVtEmpireRow(this)">+ Empire</button>
+                        <button class="filter-btn active" id="btn-vt-megas" onclick="toggleVtMegaRow(this)">+ Megas</button>
+                        <button class="filter-btn active" id="btn-vt-techs" onclick="toggleVtTechRows(this)">+ Techs</button>
+                        <label class="zoom-label">
+                            Zoom
+                            <input type="range" id="vt-zoom-slider" min="16" max="120" value="44" oninput="setVtZoom(this.value)">
+                        </label>
+                    </div>
+
+                    <!-- Power Chart Controls -->
+                    <div class="filter-group" id="power-chart-controls" style="display:none;">
+                        <button class="filter-btn active" data-metric="normalized" onclick="setChartMode('normalized', this)" title="Compare growth shapes of Fleet, Economy, and Tech Power together">Scaled Comparison</button>
+                        <button class="filter-btn" data-metric="all" onclick="setChartMode('all', this)" title="Plot raw Fleet, Economy, and Tech Power on a shared axis">Raw Power</button>
+                        <button class="filter-btn" data-metric="income" onclick="setChartMode('income', this)" title="Monthly net Alloys, Research, Unity, and Energy">Resource Income</button>
+                    </div>
+
+                    <!-- Tech Filters -->
+                    <div class="filter-group" id="tech-filters" style="display:none;">
+                        <button class="filter-btn active" onclick="setTechFilter('ALL', this)">All</button>
+                        <button class="filter-btn" onclick="setTechFilter('physics', this)">Physics</button>
+                        <button class="filter-btn" onclick="setTechFilter('society', this)">Society</button>
+                        <button class="filter-btn" onclick="setTechFilter('engineering', this)">Engineering</button>
+                        <button class="filter-btn" id="btn-starting-techs" onclick="toggleStartingTechs(this)">+ Starting</button>
+                    </div>
+                </div>
+
+                <div id="tab-builds" class="tab-content active">
+                    <ul class="build-list" id="build-feed"></ul>
+                </div>
+
+                <div id="tab-visual-timeline" class="tab-content flex-tab">
+                    <div class="vt-scroll-wrap" id="vt-scroll-wrap">
+                        <div class="vt-stage" id="vt-stage"></div>
+                    </div>
+                    <div class="vt-detail-bar" id="vt-detail-bar">
+                        <span class="muted-note">Hover over any icon to inspect builds, blockers, edicts, policies, diplomacy, or techs — click to pin here.</span>
+                    </div>
+                </div>
+
+                <div id="tab-power-chart" class="tab-content flex-tab">
+                    <div class="chart-card-wrap">
+                        <div class="chart-legend" id="power-chart-legend"></div>
+                        <div class="chart-canvas-shell">
+                            <canvas id="power-chart-canvas"></canvas>
+                        </div>
+                        <div class="chart-hover-bar" id="power-chart-hover">
+                            <span class="muted-note">Move cursor across the chart to inspect exact historical values at any date.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-techs" class="tab-content">
+                    <ul class="build-list" id="tech-feed"></ul>
+                </div>
+
+                <div id="tab-fleets" class="tab-content">
+                    <div id="fleet-feed"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: GALACTIC LEADERBOARD -->
+        <div id="view-leaderboard" class="main-view">
+            <div class="leaderboard-wrap">
+                <div class="lb-highlights" id="lb-highlights"></div>
+                <div class="leaderboard-panel" id="lb-scroll-container">
+                    <div class="lb-controls">
+                        <div class="lb-controls-left">
+                            <strong class="panel-heading">Galactic Standings at Selected Date</strong>
+                            <button class="filter-btn active" id="lb-filter-active" onclick="toggleLbActiveOnly(this)">Active Empires Only</button>
+                            <span id="lb-count-label" class="muted-note"></span>
+                        </div>
+                        <input type="text" id="lb-search" placeholder="Search player or empire..." oninput="renderLeaderboard()">
+                    </div>
+                    <div class="table-scroll">
+                        <table class="lb-table" id="lb-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th onclick="setLbSort('name')">Player / Empire</th>
+                                    <th>Origin &amp; Gov</th>
+                                    <th onclick="setLbSort('owned_planets')"><img class="game-icon" data-dds="/gfx/interface/icons/planet.dds" alt=""> Planets</th>
+                                    <th onclick="setLbSort('military_power')"><img class="game-icon" data-dds="/gfx/interface/system/offensive_value.dds" alt=""> Fleet</th>
+                                    <th onclick="setLbSort('used_naval_capacity')"><img class="game-icon" data-dds="/gfx/interface/icons/navy_size_icon.dds" alt=""> Naval Cap</th>
+                                    <th onclick="setLbSort('economy_power')"><img class="game-icon" data-dds="/gfx/interface/planetview/trade_value.dds" alt=""> Eco</th>
+                                    <th onclick="setLbSort('tech_power')"><img class="game-icon" data-dds="/gfx/interface/icons/research_icon.dds" alt=""> Tech</th>
+                                    <th onclick="setLbSort('alloys_net')"><img class="game-icon" data-dds="/gfx/interface/icons/resources/alloys.dds" alt=""> Alloys/mo</th>
+                                    <th onclick="setLbSort('total_research')"><img class="game-icon" data-dds="/gfx/interface/icons/research_icon.dds" alt=""> Research/mo</th>
+                                    <th onclick="setLbSort('unity_net')"><img class="game-icon" data-dds="/gfx/interface/icons/resources/unity.dds" alt=""> Unity/mo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lb-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: MATCH ALERTS -->
+        <div id="view-notifications" class="main-view">
+            <div class="notif-panel">
+                <div class="notif-toolbar">
+                    <div class="notif-filters" id="notif-cat-filters">
+                        <button type="button" class="filter-btn active" id="btn-notif-all" onclick="resetNotifFilters()" title="Show all categories">All</button>
+                        <button type="button" class="filter-btn major-only" id="btn-notif-major" aria-pressed="false" onclick="toggleNotifMajorOnly()" title="Toggle Major (Red) alerts only">Major (Red)</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="diplomacy" aria-pressed="true" onclick="toggleNotifCategory('diplomacy', event)" oncontextmenu="soloNotifCategory('diplomacy', event)" title="Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#a855f7;"></span>Diplomacy</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="military" aria-pressed="true" onclick="toggleNotifCategory('military', event)" oncontextmenu="soloNotifCategory('military', event)" title="Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#ef4444;"></span>Military</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="ascension" aria-pressed="true" onclick="toggleNotifCategory('ascension', event)" oncontextmenu="soloNotifCategory('ascension', event)" title="Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#f97316;"></span>Ascension</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="tech" aria-pressed="true" onclick="toggleNotifCategory('tech', event)" oncontextmenu="soloNotifCategory('tech', event)" title="Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#22c55e;"></span>Techs</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="firsts" aria-pressed="true" onclick="toggleNotifCategory('firsts', event)" oncontextmenu="soloNotifCategory('firsts', event)" title="Galaxy Firsts (first milestones &amp; first techs) · Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#3b82f6;"></span>★ Firsts</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="milestones" aria-pressed="true" onclick="toggleNotifCategory('milestones', event)" oncontextmenu="soloNotifCategory('milestones', event)" title="Follow-up monthly milestones (requires ★ Firsts) · Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#7dd3fc;"></span>Milestones</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="government" aria-pressed="true" onclick="toggleNotifCategory('government', event)" oncontextmenu="soloNotifCategory('government', event)" title="Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#eab308;"></span>Gov / Ethics</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="megastructures" aria-pressed="true" onclick="toggleNotifCategory('megastructures', event)" oncontextmenu="soloNotifCategory('megastructures', event)" title="Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#22d3ee;"></span>Megastructures</button>
+                        <button type="button" class="filter-btn notif-cat-btn active" data-cat="deficits" aria-pressed="true" onclick="toggleNotifCategory('deficits', event)" oncontextmenu="soloNotifCategory('deficits', event)" title="Click to hide/show · Right-click to solo"><span class="cat-dot" style="background:#f59e0b;"></span>Deficits</button>
+                    </div>
+                    <div class="notif-right-controls">
+                        <button type="button" class="filter-btn" id="btn-notif-firsts" aria-pressed="false" onclick="toggleNotifFirsts(this)">★ Firsts Only</button>
+                        <button type="button" class="filter-btn active" id="btn-notif-order" onclick="toggleNotifOrder(this)">Newest First</button>
+                        <input type="text" id="notif-search" placeholder="Filter player or event..." oninput="renderNotifications()">
+                        <span id="notif-count-label" class="muted-note"></span>
+                    </div>
+                </div>
+                <div class="notif-feed" id="notif-feed"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 4: IDEOLOGIES -->
+        <div id="view-ideologies" class="main-view">
+            <div class="ideologies-panel">
+                <div class="ideo-toolbar">
+                    <div class="ideo-toolbar-left">
+                        <strong class="panel-heading gold">Active Galactic Ideologies</strong>
+                        <span id="ideo-count-label" class="ideo-count-pill"></span>
+                        <span id="ideo-pool-label" class="muted-note"></span>
+                    </div>
+                    <input type="text" id="ideo-search" placeholder="Search ideology, leader, member, or tenet..." oninput="renderIdeologies()">
+                </div>
+                <div class="ideo-grid" id="ideo-grid"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 5: GALAXY & SPAWN MAP -->
+        <div id="view-map" class="main-view">
+            <div class="map-layout">
+                <div class="map-canvas-wrap">
+                    <canvas id="galaxy-canvas"></canvas>
+                    <div class="map-overlay-bar">
+                        <button class="filter-btn" onclick="GalaxySpawnMap.fitView()">Reset Zoom</button>
+                        <button class="filter-btn btn-emerald-sm" onclick="downloadMapPng()">📷 Save PNG</button>
+                        <input type="text" id="map-search" placeholder="Find system or player..." oninput="GalaxySpawnMap.draw()">
+                        <span id="map-summary-badge" class="muted-note"></span>
+                    </div>
+                </div>
+                <div class="map-sidebar">
+                    <div>
+                        <div class="map-section-title">Selected / Hovered System</div>
+                        <div id="map-sys-details" class="sys-inspector-box">
+                            <span class="muted-note">Hover or click any star system on the map to inspect its spawn status, hyperlanes, and points of interest.</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="map-section-title">Map Layers</div>
+                        <div class="map-layer-grid">
+                            <label class="map-layer-item"><input type="checkbox" id="layer-reach" checked onchange="GalaxySpawnMap.draw()"> 5-Jump Spawn Check</label>
+                            <label class="map-layer-item"><input type="checkbox" id="layer-conflicts" checked onchange="GalaxySpawnMap.draw()"> Illegal Conflicts</label>
+                            <label class="map-layer-item"><input type="checkbox" id="layer-hw-labels" checked onchange="GalaxySpawnMap.draw()"> Player Labels</label>
+                            <label class="map-layer-item"><input type="checkbox" id="layer-t1t2" checked onchange="GalaxySpawnMap.draw()"> T1/T2 Neighbors</label>
+                            <label class="map-layer-item"><input type="checkbox" id="layer-enclaves" checked onchange="GalaxySpawnMap.draw()"> Enclaves</label>
+                            <label class="map-layer-item"><input type="checkbox" id="layer-fe-mar" checked onchange="GalaxySpawnMap.draw()"> FE &amp; Marauders</label>
+                            <label class="map-layer-item"><input type="checkbox" id="layer-wanderlust" checked onchange="GalaxySpawnMap.draw()"> Wanderlust POIs</label>
+                            <label class="map-layer-item"><input type="checkbox" id="layer-sys-names" onchange="GalaxySpawnMap.draw()"> All Star Names</label>
+                        </div>
+                    </div>
+
+                    <div id="map-legend-block">
+                        <div class="map-section-title">Spawn &amp; POI Legend</div>
+                        <div class="map-legend-list">
+                            <div class="legend-row"><span class="legend-swatch" style="background:#ffd700; border-radius:50%;"></span> Homeworld</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#ff9800; border-radius:50%;"></span> T1/T2 Guaranteed</div>
+                            <div class="legend-row"><span class="legend-line" style="background:#65d788;"></span> 5-Jump Spawn Reach</div>
+                            <div class="legend-row"><span class="legend-line" style="background:#ff3b30;"></span> Illegal Spawn Clash</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#ffffff;"></span> Fallen Empire</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#ff4081;"></span> Marauder Clan</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#3b82f6;"></span> Curators Enclave</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#a855f7;"></span> Shroudwalker</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#ec4899;"></span> Artists Enclave</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#22c55e;"></span> Traders Enclave</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#a16207;"></span> Salvager Enclave</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#eab308;"></span> Mercenary Enclave</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#ef4444;"></span> Mindwarden Enclave</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#00ffff;"></span> Ancient Wonder</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#ff00ff;"></span> Galactic Landmark</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#32cd32;"></span> Natural Spectacle</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#14b8a6;"></span> Precursor System</div>
+                            <div class="legend-row"><span class="legend-swatch" style="background:#a3e635;"></span> Space Ecology</div>
+                        </div>
+                    </div>
+
+                    <div id="map-conflict-summary"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING TOOLTIP FOR BUILD TIMELINE -->
+    <div id="vt-tooltip" class="vt-tooltip"></div>
+
+    <!-- PLAYER PREVIEW MODAL -->
+    <div id="player-modal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) closePlayerModal()">
+        <div class="export-modal player-modal" role="dialog" aria-modal="true" aria-labelledby="player-modal-title">
+            <div class="export-modal-head">
+                <div>
+                    <div class="brand-kicker">PLAYER PROFILE</div>
+                    <h3 id="player-modal-title">Player Name</h3>
+                </div>
+                <div class="player-modal-head-right">
+                    <div id="player-modal-pills" class="player-modal-pills"></div>
+                    <button type="button" class="btn btn-ghost modal-close-btn" onclick="closePlayerModal()" aria-label="Close">✕</button>
+                </div>
+            </div>
+            <div id="player-modal-body" class="export-modal-body player-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- SAVE HTML EXPORT OPTIONS MODAL -->
+    <div id="export-modal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) closeExportModal()">
+        <div class="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+            <div class="export-modal-head">
+                <div>
+                    <div class="brand-kicker">OFFLINE HTML REPORT</div>
+                    <h3 id="export-modal-title">Configure HTML Export</h3>
+                </div>
+                <button type="button" class="btn btn-ghost modal-close-btn" onclick="closeExportModal()" aria-label="Close">✕</button>
+            </div>
+
+            <div id="export-empire-opts" class="export-modal-body">
+                <div class="export-section">
+                    <div class="export-section-head">
+                        <label class="export-toggle-label">
+                            <input type="checkbox" id="exp-include-snapshot" checked onchange="syncExportModalState()">
+                            <span>Include Empire Snapshot (Left Panel)</span>
+                        </label>
+                        <button type="button" class="preset-link" onclick="applyBuildOrderPreset()">Preset: Build Order Only</button>
+                    </div>
+                    <p class="export-hint">Choose which date the Empire Snapshot (KPIs, resources, diplomacy, policies, fleets) reflects, independent of the timeline range.</p>
+                    <div id="exp-snapshot-date-row" class="export-field-row">
+                        <label for="exp-snapshot-date">Snapshot Date</label>
+                        <select id="exp-snapshot-date"></select>
+                    </div>
+                </div>
+
+                <div class="export-section">
+                    <div class="export-section-head">
+                        <span class="export-section-title">Timeline &amp; Progression Range</span>
+                        <button type="button" class="preset-link" onclick="applyAllTabsPreset()">Select All Tabs</button>
+                    </div>
+                    <p class="export-hint">Controls the date range included in Timeline Feed, Build Timeline, Power Curves, and Tech Research.</p>
+                    <div class="export-grid-2">
+                        <div class="export-field-row">
+                            <label for="exp-from-date">From Date</label>
+                            <select id="exp-from-date"></select>
+                        </div>
+                        <div class="export-field-row">
+                            <label for="exp-to-date">To Date</label>
+                            <select id="exp-to-date"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="export-section">
+                    <div class="export-section-head">
+                        <span class="export-section-title">Tabs to Include</span>
+                    </div>
+                    <div class="export-checks-grid">
+                        <label class="export-check-pill"><input type="checkbox" id="exp-tab-builds" checked> Timeline Feed</label>
+                        <label class="export-check-pill"><input type="checkbox" id="exp-tab-vt" checked> Build Timeline</label>
+                        <label class="export-check-pill"><input type="checkbox" id="exp-tab-chart" checked> Power Curves</label>
+                        <label class="export-check-pill"><input type="checkbox" id="exp-tab-techs" checked> Tech Research</label>
+                        <label class="export-check-pill"><input type="checkbox" id="exp-tab-fleets" checked> Military Fleets</label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="export-other-opts" class="export-modal-body" style="display:none;">
+                <div class="export-section" id="exp-other-date-section">
+                    <div class="export-section-head">
+                        <span class="export-section-title" id="exp-other-label">Snapshot Date</span>
+                    </div>
+                    <p class="export-hint" id="exp-other-desc">Export an interactive offline HTML snapshot of this view.</p>
+                    <div class="export-field-row" id="exp-other-date-row">
+                        <label for="exp-other-date">Date</label>
+                        <select id="exp-other-date"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-modal-foot">
+                <button type="button" class="btn btn-outline" onclick="closeExportModal()">Cancel</button>
+                <button type="button" id="btn-confirm-export" class="btn btn-emerald" onclick="runConfiguredHtmlExport()">💾 Download HTML</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PARADOX DISCLAIMER MODAL -->
+    <div id="disclaimer-modal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) closeDisclaimerModal()">
+        <div class="export-modal disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimer-modal-title">
+            <div class="export-modal-head">
+                <div>
+                    <div class="brand-kicker">UNOFFICIAL FAN ARCHIVE</div>
+                    <h3 id="disclaimer-modal-title">Legal Notice &amp; Disclaimer</h3>
+                </div>
+                <button type="button" class="btn btn-ghost modal-close-btn" onclick="closeDisclaimerModal()" aria-label="Close">✕</button>
+            </div>
+            <div class="export-modal-body">
+                <div class="export-section">
+                    <p style="margin:0; color:var(--text-primary); line-height:1.6;">
+                        Stellaris and all associated game assets, icons, and trademarks are the property of Paradox Interactive AB. This archive is an unofficial, non-commercial fan project created for the Colosseum multiplayer community and is not affiliated with, endorsed, or sponsored by Paradox Interactive.
+                    </p>
+                </div>
+            </div>
+            <div class="export-modal-foot">
+                <button type="button" class="btn btn-cyan" onclick="closeDisclaimerModal()">I Understand</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+    <script src="app.js?v=20261205d"></script>
+</body>
+</html>
