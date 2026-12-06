@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-05 22:42",
+  "updated_at": "2026-12-06 17:32",
   "matches": [
     {
       "id": "colosseum-s4-25",
       "source_filename": "Colosseum S4 #25 - 12-05-2026.json",
-      "file": "data/matches/colosseum-s4-25.json",
+      "file": "data/matches/colosseum-s4-25.json.gz",
       "title": "Colosseum S4 #25",
       "tag": "Colosseum Match",
       "published_date": "2026-12-05",
@@ -55,7 +55,7 @@
         }
       ],
       "players": [
-        "                                           anger",
+        "anger",
         "cgbspander",
         "Emperor Lu Bu II",
         "Grand Admiral",
@@ -77,13 +77,13 @@
         "viyo",
         "whatever"
       ],
-      "size_mb": 18.52,
+      "size_mb": 1.23,
       "order": 1
     },
     {
       "id": "mmm-23-finals",
       "source_filename": "MMM #23 Finals - 11-29-2026.json",
-      "file": "data/matches/mmm-23-finals.json",
+      "file": "data/matches/mmm-23-finals.json.gz",
       "title": "MMM #23 Finals",
       "tag": "Montu's Multiplayer Madness",
       "published_date": "2026-11-29",
@@ -153,13 +153,13 @@
         "Thund",
         "Æ Jumin"
       ],
-      "size_mb": 9.91,
+      "size_mb": 0.69,
       "order": 2
     },
     {
       "id": "mmm-23-qualifier-2",
       "source_filename": "MMM #23 Qualifier 2 - 11-28-2026.json",
-      "file": "data/matches/mmm-23-qualifier-2.json",
+      "file": "data/matches/mmm-23-qualifier-2.json.gz",
       "title": "MMM #23 Qualifier 2",
       "tag": "Montu's Multiplayer Madness",
       "published_date": "2026-11-28",
@@ -229,13 +229,13 @@
         "Washing",
         "Æ Jumin"
       ],
-      "size_mb": 8.88,
+      "size_mb": 0.66,
       "order": 3
     },
     {
       "id": "mmm-23-qualifier-1",
       "source_filename": "MMM #23 Qualifier 1 - 11-28-2026.json",
-      "file": "data/matches/mmm-23-qualifier-1.json",
+      "file": "data/matches/mmm-23-qualifier-1.json.gz",
       "title": "MMM #23 Qualifier 1",
       "tag": "Montu's Multiplayer Madness",
       "published_date": "2026-11-28",
@@ -303,13 +303,13 @@
         "olzfo",
         "Uncle Billy"
       ],
-      "size_mb": 13.32,
+      "size_mb": 0.89,
       "order": 4
     },
     {
       "id": "colosseum-s4-24",
       "source_filename": "Colosseum S4 #24 - 11-21-2026.json",
-      "file": "data/matches/colosseum-s4-24.json",
+      "file": "data/matches/colosseum-s4-24.json.gz",
       "title": "Colosseum S4 #24",
       "tag": "Colosseum Match",
       "published_date": "2026-11-21",
@@ -383,13 +383,13 @@
         "Thund",
         "viyo"
       ],
-      "size_mb": 13.34,
+      "size_mb": 1.09,
       "order": 5
     },
     {
       "id": "colosseum-s4-22",
       "source_filename": "Colosseum S4 #22 - 11-07-2026.json",
-      "file": "data/matches/colosseum-s4-22.json",
+      "file": "data/matches/colosseum-s4-22.json.gz",
       "title": "Colosseum S4 #22",
       "tag": "Colosseum Match",
       "published_date": "2026-11-07",
@@ -463,7 +463,7 @@
         "SVEN THE DUCK",
         "whatever"
       ],
-      "size_mb": 13.74,
+      "size_mb": 1.13,
       "order": 6
     }
   ]

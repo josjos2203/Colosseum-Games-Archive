@@ -540,6 +540,29 @@ function openMatchById(matchId) {
     if (found) openMatch(found, null, true);
 }
 
+async function fetchMatchJson(url) {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const buf = await res.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+
+    if (!isGzip) {
+        const text = new TextDecoder('utf-8').decode(bytes);
+        return JSON.parse(text);
+    }
+
+    if (typeof DecompressionStream === 'undefined') {
+        throw new Error('This browser does not support DecompressionStream for compressed match files.');
+    }
+
+    const ds = new DecompressionStream('gzip');
+    const decompressedStream = new Blob([bytes]).stream().pipeThrough(ds);
+    const text = await new Response(decompressedStream).text();
+    return JSON.parse(text);
+}
+
 async function openMatch(matchMeta, urlParams = null, pushUrl = true) {
     stopTimelinePlayback();
     currentMatchMeta = matchMeta;
@@ -549,9 +572,7 @@ async function openMatch(matchMeta, urlParams = null, pushUrl = true) {
     if (overlay) overlay.style.display = 'flex';
 
     try {
-        const res = await fetch(matchMeta.file);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const data = await fetchMatchJson(matchMeta.file);
         loadMatchPayload(data, matchMeta.title, matchMeta.id, urlParams, pushUrl);
     } catch (err) {
         alert(`Failed to load match "${matchMeta.title}": ${err.message}`);
@@ -2819,8 +2840,11 @@ function initializeDashboard() {
 
     const dateSet = new Set();
     const entries = Object.entries(timelineData.players || {})
-        .filter(([, p]) => !p.name.startsWith('Ai Empire') && !p.name.startsWith('Defeated Player'))
-        .sort((a, b) => a[1].name.localeCompare(b[1].name));
+        .filter(([, p]) => {
+            const n = (p.name || '').trim();
+            return n && !n.startsWith('Ai Empire') && !n.startsWith('Defeated Player');
+        })
+        .sort((a, b) => (a[1].name || '').trim().localeCompare((b[1].name || '').trim()));
 
     for (const [pid, p] of entries) {
         (p.stats_history || []).forEach(stat => dateSet.add(stat.date));
