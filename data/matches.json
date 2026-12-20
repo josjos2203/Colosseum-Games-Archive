@@ -1,6 +1,82 @@
 {
-  "updated_at": "2026-12-06 17:32",
+  "updated_at": "2026-12-19 18:13",
   "matches": [
+    {
+      "id": "colosseum-s4-27",
+      "source_filename": "Colosseum S4 #27 - 12-19-2026.json",
+      "file": "data/matches/colosseum-s4-27.json.gz",
+      "title": "Colosseum S4 #27",
+      "tag": "Colosseum Match",
+      "published_date": "2026-12-19",
+      "start_date": "2200.01.01",
+      "end_date": "2280.01.16",
+      "duration_years": 80,
+      "snapshot_count": 322,
+      "player_count": 18,
+      "active_count": 13,
+      "notification_count": 852,
+      "ideology_count": 9,
+      "top_players": [
+        {
+          "pid": "16",
+          "name": "NeutronX",
+          "empire_name": "Archangeloi",
+          "alive": true,
+          "origin": "Teachers of the Shroud",
+          "origin_icon": "assets/gfx/interface/icons/origins/origins_shroudwalker_apprentice.webp",
+          "military_power": 655986.0,
+          "economy_power": 14204.0,
+          "tech_power": 8812.5,
+          "owned_planets": 5
+        },
+        {
+          "pid": "5",
+          "name": "Manithro",
+          "empire_name": "Pheran Hive",
+          "alive": true,
+          "origin": "Progenitor Hive",
+          "origin_icon": "assets/gfx/interface/icons/origins/origins_progenitor_hive.webp",
+          "military_power": 262239.0,
+          "economy_power": 15314.1,
+          "tech_power": 6615.0,
+          "owned_planets": 11
+        },
+        {
+          "pid": "0",
+          "name": "Margerium",
+          "empire_name": "Holy Maidsaic Empire",
+          "alive": true,
+          "origin": "Great Mosaic",
+          "origin_icon": "assets/gfx/interface/icons/origins/origins_great_mosaic.webp",
+          "military_power": 120896.1,
+          "economy_power": 5160.5,
+          "tech_power": 5665.0,
+          "owned_planets": 7
+        }
+      ],
+      "players": [
+        "cgbspander",
+        "da_r_sh",
+        "Gigmaster",
+        "Grogor",
+        "hsxy",
+        "Jedfy",
+        "Manithro",
+        "Margerium",
+        "menameaborat",
+        "NeutronX",
+        "Quantum Quail",
+        "redvictorx4",
+        "Sakuya",
+        "Singularity",
+        "Uncle Billy",
+        "Valerie",
+        "viyo",
+        "whatever"
+      ],
+      "size_mb": 1.08,
+      "order": 1
+    },
     {
       "id": "colosseum-s4-25",
       "source_filename": "Colosseum S4 #25 - 12-05-2026.json",
@@ -78,7 +154,7 @@
         "whatever"
       ],
       "size_mb": 1.23,
-      "order": 1
+      "order": 2
     },
     {
       "id": "mmm-23-finals",
@@ -154,7 +230,7 @@
         "Æ Jumin"
       ],
       "size_mb": 0.69,
-      "order": 2
+      "order": 3
     },
     {
       "id": "mmm-23-qualifier-2",
@@ -230,7 +306,7 @@
         "Æ Jumin"
       ],
       "size_mb": 0.66,
-      "order": 3
+      "order": 4
     },
     {
       "id": "mmm-23-qualifier-1",
@@ -304,7 +380,7 @@
         "Uncle Billy"
       ],
       "size_mb": 0.89,
-      "order": 4
+      "order": 5
     },
     {
       "id": "colosseum-s4-24",
@@ -384,7 +460,7 @@
         "viyo"
       ],
       "size_mb": 1.09,
-      "order": 5
+      "order": 6
     },
     {
       "id": "colosseum-s4-22",
@@ -464,7 +540,7 @@
         "whatever"
       ],
       "size_mb": 1.13,
-      "order": 6
+      "order": 7
     }
   ]
 }
